@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import type { Task } from "../../types";
 import { useStore } from "../../store/useStore";
 import { GanttChart } from "./GanttChart";
@@ -72,5 +72,21 @@ describe("GanttChart", () => {
   it("renders today line", () => {
     render(<GanttChart />);
     expect(screen.getByTestId("today-line")).toBeInTheDocument();
+  });
+
+  it("does not commit stale preview after pointercancel", () => {
+    render(<GanttChart />);
+    const bar = screen.getByTestId("bar-late");
+    // ドラッグ開始→移動→キャンセル
+    fireEvent.pointerDown(bar, { clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(bar, { clientX: 100 + 24 * 3, pointerId: 1 });
+    fireEvent.pointerCancel(bar, { pointerId: 1 });
+    // その後の単純クリック(moveなし)
+    fireEvent.pointerDown(bar, { clientX: 200, pointerId: 2 });
+    fireEvent.pointerUp(bar, { pointerId: 2 });
+    // 日付が変わっていないこと
+    const t = useStore.getState().tasks.find((x) => x.id === "late")!;
+    expect(t.startDate).toBe(addDays(today, -2));
+    expect(t.endDate).toBe(addDays(today, 2));
   });
 });

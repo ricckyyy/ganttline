@@ -28,6 +28,7 @@ export function GanttBar({ row, chartStart, today }: Props) {
   const onPointerDown = (mode: DragMode) => (e: React.PointerEvent) => {
     if (!draggable) return;
     e.stopPropagation();
+    setPreview(null);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     dragState.current = { mode, originX: e.clientX };
   };
@@ -36,6 +37,11 @@ export function GanttBar({ row, chartStart, today }: Props) {
     if (!dragState.current || !row.start || !row.end) return;
     const dayDelta = Math.round((e.clientX - dragState.current.originX) / DAY_W);
     setPreview(applyBarDrag(row.start, row.end, dragState.current.mode, dayDelta));
+  };
+
+  const onPointerCancel = () => {
+    dragState.current = null;
+    setPreview(null);
   };
 
   const onPointerUp = () => {
@@ -58,6 +64,7 @@ export function GanttBar({ row, chartStart, today }: Props) {
       onPointerDown={onPointerDown("move")}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
     >
       {row.progress > 0 && <div className="progress-fill" style={{ width: `${row.progress}%` }} />}
       {draggable && (
