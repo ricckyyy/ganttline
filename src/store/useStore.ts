@@ -3,6 +3,7 @@ import type { Project, Task } from "../types";
 import * as repo from "../db/repo";
 import { makeTask } from "../logic/tree";
 import { todayStr, addDays } from "../logic/dates";
+import { createSampleData } from "../sample/sampleProject";
 
 export const SAVE_DEBOUNCE_MS = 300;
 const UNDO_LIMIT = 100;
@@ -85,10 +86,10 @@ export const useStore = create<GanttState>((set, get) => {
     async init() {
       let projects = await repo.loadProjects();
       if (projects.length === 0) {
-        const p = newProject("マイプロジェクト");
-        await repo.saveProject(p);
-        await repo.saveTasks(p.id, [makeTask(p.id, null)]);
-        projects = [p];
+        const { project, tasks: sampleTasks } = createSampleData();
+        await repo.saveProject(project);
+        await repo.saveTasks(project.id, sampleTasks);
+        projects = [project];
       }
       const current = projects[0];
       let tasks = await repo.loadTasks(current.id);

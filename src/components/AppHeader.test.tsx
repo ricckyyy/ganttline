@@ -16,7 +16,7 @@ describe("AppHeader", () => {
   it("shows current project in selector", () => {
     render(<AppHeader />);
     const select = screen.getByLabelText("プロジェクト選択") as HTMLSelectElement;
-    expect(select.options[select.selectedIndex].text).toBe("マイプロジェクト");
+    expect(select.options[select.selectedIndex].text).toBe("サンプルプロジェクト");
   });
 
   it("creates a project via prompt", async () => {

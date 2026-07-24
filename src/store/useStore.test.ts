@@ -20,10 +20,11 @@ beforeEach(async () => {
 });
 
 describe("useStore", () => {
-  it("init creates a default project when db is empty", async () => {
+  it("init creates a sample project when db is empty", async () => {
     await useStore.getState().init();
     const s = useStore.getState();
     expect(s.projects).toHaveLength(1);
+    expect(s.projects[0].name).toBe("サンプルプロジェクト");
     expect(s.currentProjectId).toBe(s.projects[0].id);
     expect(s.tasks.length).toBeGreaterThan(0);
   });
