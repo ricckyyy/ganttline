@@ -36,6 +36,28 @@ export function TaskGrid() {
     }
   }, [rows.length, selection, setSelection]);
 
+  useEffect(() => {
+    const onWindowKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (useStore.getState().editing) return;
+      const target = e.target as HTMLElement;
+      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT") return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && e.shiftKey) {
+        e.preventDefault();
+        redo();
+      } else if (key === "z") {
+        e.preventDefault();
+        undo();
+      } else if (key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onWindowKeyDown);
+    return () => window.removeEventListener("keydown", onWindowKeyDown);
+  }, [undo, redo]);
+
   const move = (dr: number, dc: number) => {
     if (!selection) return;
     setSelection({
@@ -58,9 +80,6 @@ export function TaskGrid() {
       e.preventDefault();
       move(0, e.shiftKey ? -1 : 1);
     } else if (e.key === "Enter") move(1, 0);
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && e.shiftKey) redo();
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") undo();
-    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") redo();
     else if (e.key === "F2" && !readonly) startEditing();
     else if ((e.key === "Delete" || e.key === "Backspace") && row && !readonly) {
       const r = commitCellEdit(row, colKey, "", baseYear);

@@ -108,6 +108,15 @@ describe("TaskGrid keyboard", () => {
 
     expect(useStore.getState().selection).toEqual({ row: 0, col: 0 });
   });
+
+  it("Ctrl+Z works globally without grid focus", () => {
+    render(<TaskGrid />);
+    const before = useStore.getState().tasks;
+    useStore.getState().updateTask("a", { name: "変更後" });
+    expect(useStore.getState().tasks.find((t) => t.id === "a")!.name).toBe("変更後");
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true });
+    expect(useStore.getState().tasks.find((t) => t.id === "a")!.name).toBe(before.find((t) => t.id === "a")!.name);
+  });
 });
 
 describe("commitCellEdit", () => {
