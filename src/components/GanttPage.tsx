@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { TaskGrid } from "./grid/TaskGrid";
 import { GanttChart } from "./chart/GanttChart";
 
@@ -7,6 +7,7 @@ export function GanttPage() {
   const gridRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   const syncing = useRef(false);
+  const cleanupRef = useRef<(() => void) | null>(null);
 
   const sync = (from: HTMLDivElement | null, to: HTMLDivElement | null) => {
     if (!from || !to || syncing.current) return;
@@ -16,6 +17,10 @@ export function GanttPage() {
       syncing.current = false;
     });
   };
+
+  useEffect(() => {
+    return () => cleanupRef.current?.();
+  }, []);
 
   const onSplitterDown = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -27,9 +32,11 @@ export function GanttPage() {
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      cleanupRef.current = null;
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    cleanupRef.current = onUp;
   };
 
   return (
