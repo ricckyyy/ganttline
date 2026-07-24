@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif; font-size: 13px; color: #222; }
+
+.app-root { display: flex; flex-direction: column; height: 100%; }
+.app-header { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid #ccc; background: #f7f7f7; }
+.app-title { font-size: 15px; margin: 0 8px 0 0; }
+.app-header .spacer { flex: 1; }
+.save-error { color: #c00; font-weight: bold; }
+
+.gantt-page { display: flex; flex: 1; min-height: 0; }
+.pane-grid { overflow: auto; }
+.splitter { width: 5px; cursor: col-resize; background: #ddd; flex: none; }
+.pane-chart { flex: 1; overflow: auto; position: relative; }
+
+/* ---- grid ---- */
+.task-grid { outline: none; border-collapse: collapse; user-select: none; }
+.task-grid th { position: sticky; top: 0; background: #eef1f5; border: 1px solid #ccc; padding: 2px 4px; font-weight: normal; z-index: 2; height: 47px; }
+.task-grid td { border: 1px solid #ddd; padding: 0 4px; height: 28px; white-space: nowrap; overflow: hidden; }
+.task-grid td.selected { outline: 2px solid #1a73e8; outline-offset: -2px; }
+.task-grid td.readonly { background: #f3f3f3; color: #666; }
+.task-grid td.invalid { outline: 2px solid #c00; outline-offset: -2px; }
+.task-grid .rownum { background: #eef1f5; text-align: center; color: #666; cursor: grab; width: 34px; }
+.task-grid input { width: 100%; height: 100%; border: none; outline: none; font: inherit; padding: 0; background: #fff; }
+.name-cell { display: flex; align-items: center; gap: 2px; }
+.collapse-toggle { cursor: pointer; width: 14px; text-align: center; color: #555; flex: none; }
+.drop-above { box-shadow: inset 0 2px 0 #1a73e8; }
+.drop-below { box-shadow: inset 0 -2px 0 #1a73e8; }
+
+/* ---- context menu ---- */
+.context-menu { position: fixed; background: #fff; border: 1px solid #bbb; box-shadow: 2px 2px 6px rgba(0,0,0,.2); z-index: 10; min-width: 160px; }
+.context-menu button { display: block; width: 100%; text-align: left; border: none; background: none; padding: 6px 12px; font: inherit; cursor: pointer; }
+.context-menu button:hover { background: #e8f0fe; }
+
+/* ---- chart ---- */
+.chart-header { position: sticky; top: 0; background: #eef1f5; z-index: 2; }
+.chart-month-row, .chart-day-row { display: flex; height: 24px; }
+.chart-month-cell { border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; font-size: 11px; padding-left: 4px; overflow: hidden; flex: none; }
+.chart-day-cell { width: 24px; flex: none; text-align: center; font-size: 11px; border-right: 1px solid #ddd; border-bottom: 1px solid #ccc; }
+.chart-day-cell.weekend { background: #e2e2e2; }
+.chart-body { position: relative; }
+.chart-row { position: relative; height: 28px; border-bottom: 1px solid #eee; }
+.weekend-stripe { position: absolute; top: 0; bottom: 0; background: rgba(0,0,0,.06); pointer-events: none; }
+.today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #e53935; z-index: 3; pointer-events: none; }
+.gantt-bar { position: absolute; top: 5px; height: 18px; border-radius: 3px; background: #4a90d9; cursor: grab; }
+.gantt-bar.delayed { background: #d9534f; }
+.gantt-bar.parent { top: 9px; height: 8px; background: #2e5f8a; border-radius: 2px; cursor: default; }
+.gantt-bar .progress-fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(0,0,0,.35); border-radius: 3px 0 0 3px; pointer-events: none; }
+.gantt-bar .handle { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
+.gantt-bar .handle.left { left: 0; }
+.gantt-bar .handle.right { right: 0; }
