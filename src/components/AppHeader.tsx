@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { useStore } from "../store/useStore";
 import { exportXlsx } from "../excel/exportXlsx";
+import { downloadBackup, restoreBackup } from "../backup/backup";
 
 export function AppHeader() {
   const projects = useStore((s) => s.projects);
@@ -9,6 +11,8 @@ export function AppHeader() {
   const switchProject = useStore((s) => s.switchProject);
   const removeProject = useStore((s) => s.removeProject);
   const tasks = useStore((s) => s.tasks);
+  const reloadFromDb = useStore((s) => s.reloadFromDb);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const onCreate = () => {
     const name = window.prompt("プロジェクト名を入力してください");
@@ -26,6 +30,19 @@ export function AppHeader() {
   const onExport = () => {
     const p = projects.find((x) => x.id === currentProjectId);
     if (p) void exportXlsx(p, tasks);
+  };
+
+  const onRestore = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!window.confirm("現在の全データをバックアップの内容で置き換えます。よろしいですか?")) return;
+    try {
+      await restoreBackup(file);
+      await reloadFromDb();
+    } catch (err) {
+      window.alert((err as Error).message);
+    }
   };
 
   return (
@@ -46,8 +63,9 @@ export function AppHeader() {
       <button onClick={onRemove}>削除</button>
       <span className="spacer" />
       <button onClick={onExport}>Excel出力</button>
-      <button disabled title="後続タスクで実装">バックアップ</button>
-      <button disabled title="後続タスクで実装">復元</button>
+      <button onClick={() => void downloadBackup()}>バックアップ</button>
+      <button onClick={() => fileRef.current?.click()}>復元</button>
+      <input ref={fileRef} type="file" accept=".json" hidden onChange={(e) => void onRestore(e)} />
       {saveError && <span className="save-error">⚠ 保存に失敗しています</span>}
     </header>
   );
