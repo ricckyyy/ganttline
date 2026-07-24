@@ -1,4 +1,5 @@
 import { useStore } from "../store/useStore";
+import { exportXlsx } from "../excel/exportXlsx";
 
 export function AppHeader() {
   const projects = useStore((s) => s.projects);
@@ -7,6 +8,7 @@ export function AppHeader() {
   const createProject = useStore((s) => s.createProject);
   const switchProject = useStore((s) => s.switchProject);
   const removeProject = useStore((s) => s.removeProject);
+  const tasks = useStore((s) => s.tasks);
 
   const onCreate = () => {
     const name = window.prompt("プロジェクト名を入力してください");
@@ -19,6 +21,11 @@ export function AppHeader() {
     if (window.confirm(`プロジェクト「${p.name}」を削除しますか?この操作は元に戻せません。`)) {
       void removeProject(p.id);
     }
+  };
+
+  const onExport = () => {
+    const p = projects.find((x) => x.id === currentProjectId);
+    if (p) void exportXlsx(p, tasks);
   };
 
   return (
@@ -38,7 +45,7 @@ export function AppHeader() {
       <button onClick={onCreate}>+新規</button>
       <button onClick={onRemove}>削除</button>
       <span className="spacer" />
-      <button disabled title="後続タスクで実装">Excel出力</button>
+      <button onClick={onExport}>Excel出力</button>
       <button disabled title="後続タスクで実装">バックアップ</button>
       <button disabled title="後続タスクで実装">復元</button>
       {saveError && <span className="save-error">⚠ 保存に失敗しています</span>}
