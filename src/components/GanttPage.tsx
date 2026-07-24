@@ -1,4 +1,5 @@
 import { TaskGrid } from "./grid/TaskGrid";
+import { GanttChart } from "./chart/GanttChart";
 
 export function GanttPage() {
   return (
@@ -7,7 +8,9 @@ export function GanttPage() {
         <TaskGrid />
       </div>
       <div className="splitter" />
-      <div className="pane-chart" data-testid="pane-chart" />
+      <div className="pane-chart" data-testid="pane-chart">
+        <GanttChart />
+      </div>
     </div>
   );
 }
