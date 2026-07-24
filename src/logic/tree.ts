@@ -17,8 +17,13 @@ export function childrenOf(tasks: Task[], parentId: string | null): Task[] {
 
 export function rollup(
   tasks: Task[],
-  task: Task
+  task: Task,
+  visited: Set<string> = new Set()
 ): { start: string | null; end: string | null; progress: number } {
+  if (visited.has(task.id)) {
+    return { start: task.startDate, end: task.endDate, progress: task.progress };
+  }
+  visited.add(task.id);
   const kids = childrenOf(tasks, task.id);
   if (kids.length === 0) {
     return { start: task.startDate, end: task.endDate, progress: task.progress };
@@ -28,7 +33,7 @@ export function rollup(
   let weighted = 0;
   let totalDays = 0;
   for (const k of kids) {
-    const a = rollup(tasks, k);
+    const a = rollup(tasks, k, visited);
     if (a.start && (!start || a.start < start)) start = a.start;
     if (a.end && (!end || a.end > end)) end = a.end;
     const d = a.start && a.end ? diffDays(a.start, a.end) + 1 : 1;
@@ -40,6 +45,7 @@ export function rollup(
 
 export function visibleRows(tasks: Task[], respectCollapsed = true): RowView[] {
   const out: RowView[] = [];
+  const visited = new Set<string>();
   const walk = (parentId: string | null, depth: number) => {
     for (const t of childrenOf(tasks, parentId)) {
       const kids = childrenOf(tasks, t.id);
@@ -53,7 +59,10 @@ export function visibleRows(tasks: Task[], respectCollapsed = true): RowView[] {
         progress: agg.progress,
         duration: agg.start && agg.end ? diffDays(agg.start, agg.end) + 1 : null,
       });
-      if (!(respectCollapsed && t.collapsed)) walk(t.id, depth + 1);
+      if (!(respectCollapsed && t.collapsed) && !visited.has(t.id)) {
+        visited.add(t.id);
+        walk(t.id, depth + 1);
+      }
     }
   };
   walk(null, 0);

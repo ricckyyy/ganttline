@@ -61,4 +61,17 @@ describe("tree", () => {
     expect(t.startDate).toBeNull();
     expect(t.progress).toBe(0);
   });
+
+  it("does not hang on cyclic parentId data", () => {
+    const cyclic: Task[] = [
+      T({ id: "x", parentId: "y" }),
+      T({ id: "y", parentId: "x" }),
+    ];
+    expect(visibleRows(cyclic)).toEqual([]);
+    const rollupResult = rollup(cyclic, cyclic[0]);
+    expect(rollupResult).toBeDefined();
+    expect(rollupResult.start).toBeNull();
+    expect(rollupResult.end).toBeNull();
+    expect(rollupResult.progress).toBe(0);
+  });
 });
