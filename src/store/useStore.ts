@@ -36,6 +36,20 @@ interface GanttState {
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let pendingSave: { projectId: string; tasks: Task[] } | null = null;
+
+async function flushPendingSave(setSaveError: (v: boolean) => void): Promise<void> {
+  clearTimeout(saveTimer);
+  const p = pendingSave;
+  pendingSave = null;
+  if (!p) return;
+  try {
+    await repo.saveTasks(p.projectId, p.tasks);
+    setSaveError(false);
+  } catch {
+    setSaveError(true);
+  }
+}
 
 function newProject(name: string): Project {
   const now = new Date().toISOString();
@@ -51,12 +65,10 @@ function newProject(name: string): Project {
 
 export const useStore = create<GanttState>((set, get) => {
   function persist(projectId: string, tasks: Task[]) {
+    pendingSave = { projectId, tasks };
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      repo.saveTasks(projectId, tasks).then(
-        () => set({ saveError: false }),
-        () => set({ saveError: true })
-      );
+      flushPendingSave((v) => set({ saveError: v }));
     }, SAVE_DEBOUNCE_MS);
   }
 
@@ -85,6 +97,7 @@ export const useStore = create<GanttState>((set, get) => {
     },
 
     async createProject(name: string) {
+      await flushPendingSave((v) => set({ saveError: v }));
       const p = newProject(name);
       await repo.saveProject(p);
       const tasks = [makeTask(p.id, null)];
@@ -93,12 +106,19 @@ export const useStore = create<GanttState>((set, get) => {
     },
 
     async switchProject(id: string) {
+      await flushPendingSave((v) => set({ saveError: v }));
       let tasks = await repo.loadTasks(id);
       if (tasks.length === 0) tasks = [makeTask(id, null)];
       set({ currentProjectId: id, tasks, undoStack: [], redoStack: [], selection: { row: 0, col: 0 }, editing: null });
     },
 
     async removeProject(id: string) {
+      if (pendingSave?.projectId === id) {
+        clearTimeout(saveTimer);
+        pendingSave = null;
+      } else {
+        await flushPendingSave((v) => set({ saveError: v }));
+      }
       await repo.deleteProject(id);
       const projects = get().projects.filter((p) => p.id !== id);
       if (projects.length === 0) {

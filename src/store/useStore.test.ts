@@ -71,4 +71,15 @@ describe("useStore", () => {
     expect(s.projects).toHaveLength(2);
     expect(s.projects.find((p) => p.id === s.currentProjectId)!.name).toBe("新案件");
   });
+
+  it("flushes pending save before switching projects", async () => {
+    await useStore.getState().init();
+    const pidA = useStore.getState().currentProjectId!;
+    const t = { ...makeTask(pidA, null), name: "unsaved-edit" };
+    useStore.getState().applyTasks([...useStore.getState().tasks, t]);
+    // デバウンス満了を待たずに即切替
+    await useStore.getState().createProject("B");
+    const savedA = await db.tasks.where("projectId").equals(pidA).toArray();
+    expect(savedA.some((x) => x.name === "unsaved-edit")).toBe(true);
+  });
 });
