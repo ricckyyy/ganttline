@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "../../store/useStore";
-import { visibleRows } from "../../logic/tree";
+import { visibleRows, moveTask } from "../../logic/tree";
 import { COLUMNS, cellText, isReadonly, commitCellEdit } from "./columns";
 import { CellEditor } from "./GridCell";
+import { RowContextMenu } from "./RowContextMenu";
 
 export function TaskGrid() {
   const tasks = useStore((s) => s.tasks);
@@ -14,15 +15,26 @@ export function TaskGrid() {
   const startEditing = useStore((s) => s.startEditing);
   const stopEditing = useStore((s) => s.stopEditing);
   const updateTask = useStore((s) => s.updateTask);
+  const applyTasks = useStore((s) => s.applyTasks);
   const undo = useStore((s) => s.undo);
   const redo = useStore((s) => s.redo);
 
   const [invalidCell, setInvalidCell] = useState<{ row: number; col: number } | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; taskId: string } | null>(null);
+  const [dragRowId, setDragRowId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<{ taskId: string; position: "above" | "below" } | null>(null);
 
   const rows = visibleRows(tasks);
   const project = projects.find((p) => p.id === currentProjectId);
   const baseYear = project ? Number(project.startDate.slice(0, 4)) : new Date().getFullYear();
+
+  useEffect(() => {
+    if (!selection || rows.length === 0) return;
+    if (selection.row > rows.length - 1) {
+      setSelection({ row: rows.length - 1, col: selection.col });
+    }
+  }, [rows.length, selection, setSelection]);
 
   const move = (dr: number, dc: number) => {
     if (!selection) return;
@@ -65,6 +77,10 @@ export function TaskGrid() {
   const commit = (text: string, moveDir: "down" | "right" | "none") => {
     if (!selection) return;
     const row = rows[selection.row];
+    if (!row) {
+      stopEditing();
+      return;
+    }
     const colKey = COLUMNS[selection.col].key;
     const result = commitCellEdit(row, colKey, text, baseYear);
     stopEditing();
@@ -94,8 +110,47 @@ export function TaskGrid() {
         </thead>
         <tbody>
           {rows.map((row, ri) => (
-            <tr key={row.task.id} data-row={ri}>
-              <td className="rownum">{ri + 1}</td>
+            <tr
+              key={row.task.id}
+              data-row={ri}
+              className={
+                dropTarget?.taskId === row.task.id
+                  ? dropTarget.position === "above"
+                    ? "drop-above"
+                    : "drop-below"
+                  : ""
+              }
+              onDragOver={(e) => {
+                if (!dragRowId) return;
+                e.preventDefault();
+                const rect = e.currentTarget.getBoundingClientRect();
+                const position = e.clientY < rect.top + rect.height / 2 ? "above" : "below";
+                setDropTarget({ taskId: row.task.id, position });
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragRowId && dropTarget) {
+                  applyTasks(moveTask(tasks, dragRowId, dropTarget.taskId, dropTarget.position));
+                }
+                setDragRowId(null);
+                setDropTarget(null);
+              }}
+            >
+              <td
+                className="rownum"
+                draggable
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setMenu({ x: e.clientX, y: e.clientY, taskId: row.task.id });
+                }}
+                onDragStart={() => setDragRowId(row.task.id)}
+                onDragEnd={() => {
+                  setDragRowId(null);
+                  setDropTarget(null);
+                }}
+              >
+                {ri + 1}
+              </td>
               {COLUMNS.map((c, ci) => {
                 const sel = selection?.row === ri && selection?.col === ci;
                 const readonly = isReadonly(row, c.key);
@@ -150,6 +205,7 @@ export function TaskGrid() {
           ))}
         </tbody>
       </table>
+      {menu && <RowContextMenu x={menu.x} y={menu.y} taskId={menu.taskId} onClose={() => setMenu(null)} />}
     </div>
   );
 }

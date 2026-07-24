@@ -1,12 +1,12 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Task } from "../../types";
 import { useStore } from "../../store/useStore";
 import { TaskGrid } from "./TaskGrid";
 import { commitCellEdit } from "./columns";
-import { visibleRows } from "../../logic/tree";
+import { visibleRows, deleteSubtree } from "../../logic/tree";
 
 function T(over: Partial<Task>): Task {
   return {
@@ -89,6 +89,24 @@ describe("TaskGrid keyboard", () => {
     fireEvent.keyDown(grid, { key: "ArrowRight" }); // col1 = startDate
     fireEvent.keyDown(grid, { key: "Delete" });
     expect(useStore.getState().tasks.find((t) => t.id === "a")!.startDate).toBeNull();
+  });
+
+  it("does not crash on keyboard operation after deleting the last row", () => {
+    render(<TaskGrid />);
+    const grid = screen.getByTestId("task-grid");
+    fireEvent.keyDown(grid, { key: "ArrowDown" }); // select last row (row 1)
+    expect(useStore.getState().selection).toEqual({ row: 1, col: 0 });
+
+    act(() => {
+      useStore.getState().applyTasks(deleteSubtree(useStore.getState().tasks, "b"));
+    });
+
+    expect(() => {
+      fireEvent.keyDown(grid, { key: "ArrowDown" });
+      fireEvent.keyDown(grid, { key: "F2" });
+    }).not.toThrow();
+
+    expect(useStore.getState().selection).toEqual({ row: 0, col: 0 });
   });
 });
 
