@@ -2,7 +2,7 @@
 
 Excel風の入力体験でガントチャートを作れるWebアプリです。
 
-**🌐 公開サイト: https://ganttline.csri16001.workers.dev**(登録・インストール不要、ブラウザで開くだけ)
+**🌐 公開サイト: https://ganttline.csri16001.workers.dev** (登録・インストール不要、ブラウザで開くだけ)
 
 データはすべてブラウザ内(IndexedDB)に保存されるため、サーバーもアカウントも不要です。
 
