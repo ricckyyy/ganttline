@@ -119,6 +119,61 @@ describe("TaskGrid keyboard", () => {
   });
 });
 
+describe("TaskGrid date cells", () => {
+  const dateInput = (c: HTMLElement) => c.querySelector('input[type="date"]') as HTMLInputElement | null;
+
+  it("shows a date input when editing a date cell via F2", () => {
+    const { container } = render(<TaskGrid />);
+    const grid = screen.getByTestId("task-grid");
+    fireEvent.keyDown(grid, { key: "ArrowRight" }); // col1 = startDate
+    fireEvent.keyDown(grid, { key: "F2" });
+    expect(dateInput(container)).not.toBeNull();
+  });
+
+  it("picking a date commits it to the task", () => {
+    const { container } = render(<TaskGrid />);
+    const grid = screen.getByTestId("task-grid");
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    fireEvent.keyDown(grid, { key: "F2" });
+    fireEvent.change(dateInput(container)!, { target: { value: "2026-07-23" } });
+    expect(useStore.getState().tasks.find((t) => t.id === "a")!.startDate).toBe("2026-07-23");
+    expect(useStore.getState().editing).toBeNull();
+  });
+
+  it("clicking the already-selected date cell starts editing", () => {
+    const { container } = render(<TaskGrid />);
+    const grid = screen.getByTestId("task-grid");
+    fireEvent.keyDown(grid, { key: "ArrowRight" }); // select startDate cell
+    const cell = container.querySelector("tr[data-row='0'] td:nth-child(3)")!; // #列+name列の次=startDate
+    fireEvent.click(cell);
+    expect(dateInput(container)).not.toBeNull();
+  });
+
+  it("keeps text editor when editing starts by typing", async () => {
+    const { container } = render(<TaskGrid />);
+    const grid = screen.getByTestId("task-grid");
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    fireEvent.keyDown(grid, { key: "7" });
+    expect(dateInput(container)).toBeNull();
+    const input = await screen.findByRole("textbox");
+    await userEvent.type(input, "/23{Enter}");
+    expect(useStore.getState().tasks.find((t) => t.id === "a")!.startDate).toBe("2026-07-23");
+  });
+
+  it("does not start editing on re-click of readonly parent date cell", () => {
+    act(() => {
+      useStore.getState().updateTask("b", { parentId: "a" }); // aを親化 → aの日付はreadonly
+    });
+    const { container } = render(<TaskGrid />);
+    const grid = screen.getByTestId("task-grid");
+    fireEvent.keyDown(grid, { key: "ArrowRight" });
+    const cell = container.querySelector("tr[data-row='0'] td:nth-child(3)")!;
+    fireEvent.click(cell);
+    fireEvent.click(cell);
+    expect(dateInput(container)).toBeNull();
+  });
+});
+
 describe("commitCellEdit", () => {
   const row = () => visibleRows(useStore.getState().tasks)[0];
 
