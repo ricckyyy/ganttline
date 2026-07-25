@@ -1,32 +1,62 @@
-# React + TypeScript + Vite
+# Ganttline
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Excel風の入力体験でガントチャートを作れるWebアプリです。[Taskline](https://maukameadows.net/taskline/)(Excelマクロ版ガントチャートツール)の使い勝手をWebで再現することを目指しています。
 
-Currently, two official plugins are available:
+データはすべてブラウザ内(IndexedDB)に保存されるため、サーバーもアカウントも不要です。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 機能
 
-## React Compiler
+- **Excel風グリッド入力**
+  - 矢印キー / Tab / Enter でセル移動、文字を入力するとそのまま編集開始
+  - F2で編集、Escでキャンセル、Delete/Backspaceでセルクリア
+  - 行の右クリックメニュー: 上/下に行を挿入・行を削除・子タスクにする・階層を上げる
+  - 行番号のドラッグで並べ替え
+- **タスクの階層化** — 親子構造(深さ制限なし)、折りたたみ表示。親タスクの期間・進捗は子から自動集計
+- **ガントチャート**
+  - バーのドラッグで期間移動、両端ドラッグで開始日/終了日の変更
+  - 進捗%をバー内の濃色帯で表示
+  - **遅れの自動検知** — 「今日までに進んでいるべき割合 > 実際の進捗」のタスクを赤色表示
+  - 今日線・土日グレー表示
+- **複数プロジェクト管理** — プロジェクトの作成・切替・削除
+- **自動保存** — 編集のたびにIndexedDBへ保存(保存ボタン不要)。Ctrl+Z / Ctrl+Shift+Z でUndo/Redo
+- **Excel出力** — セル塗りつぶしでガントチャートを再現した .xlsx をダウンロード(遅れ赤・土日グレー・ウィンドウ枠固定つき)
+- **JSONバックアップ** — 全データの書き出し・復元
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 使い方
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # http://localhost:5173 で起動
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+初回起動時に操作方法がわかるサンプルプロジェクトが自動生成されます。
+
+### その他のコマンド
+
+```bash
+npm test         # テスト実行(Vitest)
+npm run build    # プロダクションビルド(dist/)
+```
+
+ビルド成果物は静的ファイルのみなので、GitHub Pages等の静的ホスティングにそのまま配置できます。
+
+## データの保存場所について
+
+データは**このアプリを開いたブラウザの中**(IndexedDB)に保存されます。
+
+- 別のブラウザ・別のPCとは共有されません
+- ブラウザのサイトデータ削除で消えます — 大事なデータは「バックアップ」ボタンでJSONを書き出しておいてください
+- 「復元」でJSONバックアップから全データを戻せます
+
+## 技術スタック
+
+| 用途 | 技術 |
+|---|---|
+| UI | React + TypeScript + Vite |
+| 状態管理 | Zustand |
+| 保存 | Dexie (IndexedDB) |
+| Excel出力 | ExcelJS |
+| 日付処理 | date-fns |
+| テスト | Vitest + Testing Library |
+
+設計ドキュメントは `docs/superpowers/specs/`、実装計画は `docs/superpowers/plans/` にあります。
