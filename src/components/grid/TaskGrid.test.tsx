@@ -196,3 +196,12 @@ describe("commitCellEdit", () => {
     expect(commitCellEdit(row(), "startDate", "", 2026)).toEqual({ patch: { startDate: null } });
   });
 });
+
+describe("TaskGrid status column", () => {
+  it("shows computed status based on progress (default statuses)", () => {
+    const { container } = render(<TaskGrid />);
+    // #, 名前, 開始日, 終了日, 日数, 進捗%, ステータス → 7列目
+    const cell = container.querySelector("tr[data-row='0'] td:nth-child(7)")!;
+    expect(cell.textContent).toBe("実施中"); // task "a" progress=40
+  });
+});

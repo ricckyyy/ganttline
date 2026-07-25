@@ -230,7 +230,7 @@ export function TaskGrid() {
                         {row.task.name}
                       </span>
                     ) : (
-                      cellText(row, c.key)
+                      cellText(row, c.key, project?.statuses)
                     )}
                   </td>
                 );
