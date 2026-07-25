@@ -1,6 +1,6 @@
 # Ganttline
 
-Excel風の入力体験でガントチャートを作れるWebアプリです。[Taskline](https://maukameadows.net/taskline/)(Excelマクロ版ガントチャートツール)の使い勝手をWebで再現することを目指しています。
+Excel風の入力体験でガントチャートを作れるWebアプリです。
 
 データはすべてブラウザ内(IndexedDB)に保存されるため、サーバーもアカウントも不要です。
 
