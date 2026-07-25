@@ -83,4 +83,23 @@ describe("useStore", () => {
     const savedA = await db.tasks.where("projectId").equals(pidA).toArray();
     expect(savedA.some((x) => x.name === "unsaved-edit")).toBe(true);
   });
+
+  it("updateProjectStatuses persists custom statuses", async () => {
+    await useStore.getState().init();
+    const pid = useStore.getState().currentProjectId!;
+    await useStore.getState().updateProjectStatuses(pid, [
+      { threshold: 0, label: "Todo" },
+      { threshold: 100, label: "Done" },
+    ]);
+    const p = useStore.getState().projects.find((x) => x.id === pid)!;
+    expect(p.statuses).toEqual([
+      { threshold: 0, label: "Todo" },
+      { threshold: 100, label: "Done" },
+    ]);
+    const saved = await db.projects.get(pid);
+    expect(saved!.statuses).toEqual([
+      { threshold: 0, label: "Todo" },
+      { threshold: 100, label: "Done" },
+    ]);
+  });
 });
