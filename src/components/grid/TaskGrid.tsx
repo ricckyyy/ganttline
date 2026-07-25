@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "../../store/useStore";
 import { visibleRows, moveTask } from "../../logic/tree";
 import { COLUMNS, cellText, isReadonly, commitCellEdit } from "./columns";
-import { CellEditor } from "./GridCell";
+import { CellEditor, DateCellEditor } from "./GridCell";
 import { RowContextMenu } from "./RowContextMenu";
 
 export function TaskGrid() {
@@ -173,6 +173,7 @@ export function TaskGrid() {
               {COLUMNS.map((c, ci) => {
                 const sel = selection?.row === ri && selection?.col === ci;
                 const readonly = isReadonly(row, c.key);
+                const isDateCol = c.key === "startDate" || c.key === "endDate";
                 const cls = [
                   sel ? "selected" : "",
                   readonly ? "readonly" : "",
@@ -184,19 +185,33 @@ export function TaskGrid() {
                   <td
                     key={c.key}
                     className={cls}
-                    onClick={() => setSelection({ row: ri, col: ci })}
+                    onClick={() => {
+                      if (sel && !editing && isDateCol && !readonly) {
+                        startEditing();
+                      } else {
+                        setSelection({ row: ri, col: ci });
+                      }
+                    }}
                     onDoubleClick={() => {
                       setSelection({ row: ri, col: ci });
                       if (!readonly) startEditing();
                     }}
                   >
                     {sel && editing ? (
-                      <CellEditor
-                        value={c.key === "name" ? row.task.name : cellText(row, c.key)}
-                        initialText={editing.initialText}
-                        onCommit={commit}
-                        onCancel={stopEditing}
-                      />
+                      isDateCol && editing.initialText === undefined ? (
+                        <DateCellEditor
+                          value={cellText(row, c.key)}
+                          onCommit={commit}
+                          onCancel={stopEditing}
+                        />
+                      ) : (
+                        <CellEditor
+                          value={c.key === "name" ? row.task.name : cellText(row, c.key)}
+                          initialText={editing.initialText}
+                          onCommit={commit}
+                          onCancel={stopEditing}
+                        />
+                      )
                     ) : c.key === "name" ? (
                       <span className="name-cell" style={{ paddingLeft: row.depth * 16 }}>
                         {row.hasChildren ? (
