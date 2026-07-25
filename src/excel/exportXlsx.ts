@@ -17,6 +17,11 @@ function fill(argb: string): ExcelJS.Fill {
   return { type: "pattern", pattern: "solid", fgColor: { argb } };
 }
 
+/** ExcelJSはUTC基準でシリアル値に変換するため、UTC 0時のDateにしてタイムゾーンによる日付ずれを防ぐ。 */
+function excelDate(s: string): Date {
+  return new Date(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10))));
+}
+
 export async function buildWorkbook(
   project: Project,
   tasks: Task[],
@@ -71,8 +76,20 @@ export async function buildWorkbook(
     const r = ri + 3;
     ws.getCell(r, 1).value = ri + 1;
     ws.getCell(r, 2).value = "  ".repeat(row.depth) + row.task.name;
-    ws.getCell(r, 3).value = row.start ?? "";
-    ws.getCell(r, 4).value = row.end ?? "";
+    const startCell = ws.getCell(r, 3);
+    const endCell = ws.getCell(r, 4);
+    if (row.start) {
+      startCell.value = excelDate(row.start);
+      startCell.numFmt = "yyyy/mm/dd";
+    } else {
+      startCell.value = "";
+    }
+    if (row.end) {
+      endCell.value = excelDate(row.end);
+      endCell.numFmt = "yyyy/mm/dd";
+    } else {
+      endCell.value = "";
+    }
     ws.getCell(r, 5).value = row.duration ?? "";
     ws.getCell(r, 6).value = row.progress;
     ws.getCell(r, 7).value = row.task.assignee;

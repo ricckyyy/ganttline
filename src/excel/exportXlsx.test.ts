@@ -31,6 +31,7 @@ function T(over: Partial<Task>): Task {
 const tasks: Task[] = [
   T({ id: "a", name: "親", order: 0 }),
   T({ id: "a1", name: "子", parentId: "a", order: 0, startDate: "2026-07-20", endDate: "2026-07-23", progress: 50, assignee: "山田" }),
+  T({ id: "b", name: "未定", order: 1 }),
 ];
 
 describe("buildWorkbook", () => {
@@ -40,7 +41,12 @@ describe("buildWorkbook", () => {
     expect(ws.getCell("B2").value).toBe("タスク名");
     expect(ws.getCell("B3").value).toBe("親");
     expect(ws.getCell("B4").value).toBe("  子"); // 半角スペース2個×深さでインデント
-    expect(ws.getCell("C4").value).toBe("2026-07-20");
+    expect(ws.getCell("C4").value).toEqual(new Date(Date.UTC(2026, 6, 20)));
+    expect(ws.getCell("C4").numFmt).toBe("yyyy/mm/dd");
+    expect(ws.getCell("D4").value).toEqual(new Date(Date.UTC(2026, 6, 23)));
+    expect(ws.getCell("D4").numFmt).toBe("yyyy/mm/dd");
+    expect(ws.getCell("C3").value).toEqual(new Date(Date.UTC(2026, 6, 20))); // 親は子からロールアップ
+    expect(ws.getCell("C5").value).toBe(""); // 日付なし行は空のまま
     expect(ws.getCell("E4").value).toBe(4);
     expect(ws.getCell("F4").value).toBe(50);
     expect(ws.getCell("G4").value).toBe("山田");
