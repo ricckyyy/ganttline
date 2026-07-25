@@ -36,4 +36,11 @@ describe("AppHeader", () => {
     await userEvent.selectOptions(select, first.id);
     expect(useStore.getState().currentProjectId).toBe(first.id);
   });
+
+  it("opens the settings modal and shows the status category", async () => {
+    render(<AppHeader />);
+    await userEvent.click(screen.getByRole("button", { name: "設定" }));
+    expect(screen.getByRole("heading", { name: "設定" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ステータス" })).toBeInTheDocument();
+  });
 });
