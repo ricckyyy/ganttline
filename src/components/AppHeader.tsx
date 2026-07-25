@@ -1,7 +1,8 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useStore } from "../store/useStore";
 import { exportXlsx } from "../excel/exportXlsx";
 import { downloadBackup, restoreBackup } from "../backup/backup";
+import { SettingsModal } from "./SettingsModal";
 
 export function AppHeader() {
   const projects = useStore((s) => s.projects);
@@ -13,6 +14,7 @@ export function AppHeader() {
   const tasks = useStore((s) => s.tasks);
   const reloadFromDb = useStore((s) => s.reloadFromDb);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [showSettings, setShowSettings] = useState(false);
 
   const onCreate = () => {
     const name = window.prompt("プロジェクト名を入力してください");
@@ -62,11 +64,13 @@ export function AppHeader() {
       <button onClick={onCreate}>+新規</button>
       <button onClick={onRemove}>削除</button>
       <span className="spacer" />
+      <button onClick={() => setShowSettings(true)}>設定</button>
       <button onClick={onExport}>Excel出力</button>
       <button onClick={() => void downloadBackup()}>バックアップ</button>
       <button onClick={() => fileRef.current?.click()}>復元</button>
       <input ref={fileRef} type="file" accept=".json" hidden onChange={(e) => void onRestore(e)} />
       {saveError && <span className="save-error">⚠ 保存に失敗しています</span>}
+      {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
     </header>
   );
 }

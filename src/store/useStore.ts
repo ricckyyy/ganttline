@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Project, Task } from "../types";
+import type { Project, Task, StatusRule } from "../types";
 import * as repo from "../db/repo";
 import { makeTask } from "../logic/tree";
 import { todayStr, addDays } from "../logic/dates";
@@ -26,6 +26,7 @@ interface GanttState {
   createProject(name: string): Promise<void>;
   switchProject(id: string): Promise<void>;
   removeProject(id: string): Promise<void>;
+  updateProjectStatuses(projectId: string, statuses: StatusRule[]): Promise<void>;
   applyTasks(next: Task[]): void;
   updateTask(id: string, patch: Partial<Task>): void;
   undo(): void;
@@ -129,6 +130,15 @@ export const useStore = create<GanttState>((set, get) => {
       }
       set({ projects });
       if (get().currentProjectId === id) await get().switchProject(projects[0].id);
+    },
+
+    async updateProjectStatuses(projectId: string, statuses: StatusRule[]) {
+      const projects = get().projects;
+      const p = projects.find((x) => x.id === projectId);
+      if (!p) return;
+      const updated: Project = { ...p, statuses, updatedAt: new Date().toISOString() };
+      await repo.saveProject(updated);
+      set({ projects: projects.map((x) => (x.id === projectId ? updated : x)) });
     },
 
     applyTasks(next: Task[]) {
