@@ -5,6 +5,12 @@ export interface Project {
   endDate: string;   // カレンダー表示終了日
   createdAt: string;
   updatedAt: string;
+  statuses?: StatusRule[];
+}
+
+export interface StatusRule {
+  threshold: number; // 0-100
+  label: string;
 }
 
 export interface Task {
