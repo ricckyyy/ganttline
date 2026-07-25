@@ -1,16 +1,21 @@
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { StatusSettingsPanel } from "./StatusSettingsPanel";
 
 interface Props {
   onClose(): void;
 }
 
-type CategoryKey = "status";
+interface Category {
+  key: string;
+  label: string;
+  Component: ComponentType;
+}
 
-const CATEGORIES: { key: CategoryKey; label: string }[] = [{ key: "status", label: "ステータス" }];
+const CATEGORIES: Category[] = [{ key: "status", label: "ステータス", Component: StatusSettingsPanel }];
 
 export function SettingsModal({ onClose }: Props) {
-  const [active, setActive] = useState<CategoryKey>("status");
+  const [active, setActive] = useState<string>(CATEGORIES[0].key);
+  const activeCategory = CATEGORIES.find((c) => c.key === active);
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -33,7 +38,7 @@ export function SettingsModal({ onClose }: Props) {
               </button>
             ))}
           </div>
-          <div className="settings-detail">{active === "status" && <StatusSettingsPanel />}</div>
+          <div className="settings-detail">{activeCategory && <activeCategory.Component />}</div>
         </div>
       </div>
     </div>
