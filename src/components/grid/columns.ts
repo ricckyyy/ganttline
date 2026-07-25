@@ -1,6 +1,7 @@
-import type { Task } from "../../types";
+import type { Task, StatusRule } from "../../types";
 import type { RowView } from "../../logic/tree";
 import { parseDateInput } from "../../logic/dates";
+import { statusLabel } from "../../logic/status";
 
 export const COLUMNS = [
   { key: "name", label: "タスク名" },
@@ -8,19 +9,20 @@ export const COLUMNS = [
   { key: "endDate", label: "終了日" },
   { key: "duration", label: "日数" },
   { key: "progress", label: "進捗%" },
+  { key: "status", label: "ステータス" },
   { key: "assignee", label: "担当者" },
   { key: "note", label: "備考" },
 ] as const;
 
 export type ColKey = (typeof COLUMNS)[number]["key"];
 
-/** 親タスク行で編集不可の列。durationは常に編集不可。 */
+/** 親タスク行で編集不可の列。duration/statusは常に編集不可。 */
 export function isReadonly(row: RowView, colKey: ColKey): boolean {
-  if (colKey === "duration") return true;
+  if (colKey === "duration" || colKey === "status") return true;
   return row.hasChildren && (colKey === "startDate" || colKey === "endDate" || colKey === "progress");
 }
 
-export function cellText(row: RowView, colKey: ColKey): string {
+export function cellText(row: RowView, colKey: ColKey, statuses?: StatusRule[]): string {
   switch (colKey) {
     case "name":
       return row.task.name;
@@ -32,6 +34,8 @@ export function cellText(row: RowView, colKey: ColKey): string {
       return row.duration != null ? String(row.duration) : "";
     case "progress":
       return String(row.progress);
+    case "status":
+      return statusLabel(row.progress, statuses);
     case "assignee":
       return row.task.assignee;
     case "note":
