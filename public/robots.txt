@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ganttline.pages.dev/sitemap.xml
+Sitemap: https://ganttline.csri16001.workers.dev/sitemap.xml
