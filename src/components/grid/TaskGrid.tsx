@@ -154,14 +154,14 @@ export function TaskGrid() {
                 setDragRowId(null);
                 setDropTarget(null);
               }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setMenu({ x: e.clientX, y: e.clientY, taskId: row.task.id });
+              }}
             >
               <td
                 className="rownum"
                 draggable
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  setMenu({ x: e.clientX, y: e.clientY, taskId: row.task.id });
-                }}
                 onDragStart={() => setDragRowId(row.task.id)}
                 onDragEnd={() => {
                   setDragRowId(null);

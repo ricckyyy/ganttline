@@ -67,4 +67,12 @@ describe("RowContextMenu", () => {
     await userEvent.click(screen.getByRole("button", { name: "子タスクにする" }));
     expect(useStore.getState().tasks.find((t) => t.id === "b")!.parentId).toBe("a");
   });
+
+  it("opens menu on right-click anywhere in the row (not only rownum)", async () => {
+    render(<TaskGrid />);
+    await userEvent.pointer({ keys: "[MouseRight]", target: screen.getByText("設計") });
+    await userEvent.click(screen.getByRole("button", { name: "下に行を挿入" }));
+    expect(useStore.getState().tasks).toHaveLength(3);
+    expect(ids()[0]).toBe("a");
+  });
 });
