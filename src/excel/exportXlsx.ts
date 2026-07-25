@@ -3,6 +3,7 @@ import type { Project, Task } from "../types";
 import { visibleRows } from "../logic/tree";
 import { eachDay, isWeekend, todayStr } from "../logic/dates";
 import { isDelayed } from "../logic/delay";
+import { statusLabel } from "../logic/status";
 
 const COLORS = {
   bar: "FFC9DAF8",
@@ -39,10 +40,10 @@ export async function buildWorkbook(
     if (r.end && r.end > chartEnd) chartEnd = r.end;
   }
   const days = eachDay(chartStart, chartEnd);
-  const DATE_COL0 = 8; // H列
+  const DATE_COL0 = 9; // I列
 
   // 行2: 列見出し
-  const headers = ["No", "タスク名", "開始日", "終了日", "日数", "進捗%", "担当者"];
+  const headers = ["No", "タスク名", "開始日", "終了日", "日数", "進捗%", "ステータス", "担当者"];
   headers.forEach((h, i) => {
     const c = ws.getCell(2, i + 1);
     c.value = h;
@@ -92,7 +93,8 @@ export async function buildWorkbook(
     }
     ws.getCell(r, 5).value = row.duration ?? "";
     ws.getCell(r, 6).value = row.progress;
-    ws.getCell(r, 7).value = row.task.assignee;
+    ws.getCell(r, 7).value = statusLabel(row.progress, project.statuses);
+    ws.getCell(r, 8).value = row.task.assignee;
 
     if (row.start && row.end) {
       const delayed = isDelayed(row.start, row.end, row.progress, today);
@@ -126,9 +128,10 @@ export async function buildWorkbook(
   ws.getColumn(4).width = 11;
   ws.getColumn(5).width = 5;
   ws.getColumn(6).width = 7;
-  ws.getColumn(7).width = 10;
+  ws.getColumn(7).width = 9;
+  ws.getColumn(8).width = 10;
   for (let i = 0; i < days.length; i++) ws.getColumn(DATE_COL0 + i).width = 3.5;
-  ws.views = [{ state: "frozen", xSplit: 7, ySplit: 2 }];
+  ws.views = [{ state: "frozen", xSplit: 8, ySplit: 2 }];
 
   return wb;
 }
